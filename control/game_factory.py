@@ -1,7 +1,5 @@
 """
-Factory for creating and configuring a Piccolo game instance.
-
-Initializes the game components and connects their dependencies.
+Create and configure the Piccolo game.
 """
 from control.game import Game
 from control.input_handler import InputHandler
@@ -14,25 +12,21 @@ from game_objects.screen import Screen
 from game_objects.trolley import Trolley
 
 def create_game() -> Game:
-    """Create and return a fully configured Game instance."""
+    """Create and connect all game components."""
     screen = Screen()
     audio_manager = AudioManager()
     background = Background(screen)
-
     player = Player(screen, mediator=None)
     trolley = Trolley(screen, mediator=None)
     bag = Bag(screen, mediator=None)
+    mediator = Mediator(background, player, trolley, bag, audio_manager)
 
-    mediator = Mediator(
-        background, player, trolley, bag, audio_manager
-    )
-
+    # Resolve circular dependencies between Mediator and game objects
     player.mediator = mediator
     trolley.mediator = mediator
     bag.mediator = mediator
 
     input_handler = InputHandler(mediator)
-
     return Game(
         screen=screen,
         background=background,
